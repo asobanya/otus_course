@@ -39,3 +39,22 @@ export const getTotal = (items = [], discount = 0) => {
   const total = items.reduce((acc, { price, quantity }) => acc + price * quantity, 0)
   return total * (1 - discount / 100)
 }
+
+
+
+/**
+ * Вычисляет суммарный результат успеваемости студентов
+ *
+ * @param {Object} scores объект, ключ — ник (string), значение — успеваемость (number)
+ * @returns {number} сумма всех баллов
+ */
+
+export const getScore = (scores) => {
+    let totalScore = 0;
+  
+    for (const key in scores) {
+      totalScore += scores[key];
+    }
+  
+    return totalScore;
+  };
