@@ -2,6 +2,7 @@ import { AccountService } from '../framework/services/accountService.js';
 import { userFactory } from '../framework/fixtures/userFactory.js';
 import { bookFactory } from '../framework/fixtures/bookFactory.js';
 import { BookService } from '../framework/services/bookService.js';
+import { allBooksTestData } from '../framework/fixtures/booksData.js';
 import { config } from '../framework/config/config.js';
 
 describe('Тестирование CRUD операций с книгами сервиса Bookstore', () => {
@@ -47,15 +48,13 @@ describe('Тестирование CRUD операций с книгами се�
     });
 
 
-    it('3. Получение информации о книге', async () => {
-    
-        const targetIsbn = config.bookstore.books.gitGuide; 
-        const response = await BookService.getBook(targetIsbn);
+    it.each(allBooksTestData)('3. Получение информации о книге: $expectedTitle', async ({ isbn, expectedTitle }) => {
+        
+        const response = await BookService.getBook(isbn);
 
         expect(response.status).toBe(200);
-
-        expect(response.data.isbn).toBe(targetIsbn);
-        expect(response.data.title).toBe('Git Pocket Guide');  
+        expect(response.data.isbn).toBe(isbn);
+        expect(response.data.title).toBe(expectedTitle);
     });
 
 
