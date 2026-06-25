@@ -17,14 +17,7 @@ describe('Тестирование аккаунтов сервиса Bookstore',
         userId = createResponse.data.userID;
     });
 
-    // Удаление пользователя когда все тесты прошли
-    afterAll(async () => {
-        if (userId && token) {
-            await AccountService.deleteUser(userId, token);
-        }
-    });
 
-    // ТЕСТ 1: Авторизация
     it('1. Успешная авторизация', async () => {
         const tokenResponse = await AccountService.generateToken(testUser);
         
@@ -35,7 +28,7 @@ describe('Тестирование аккаунтов сервиса Bookstore',
         expect(token).toBeTruthy();
     });
 
-    // ТЕСТ 2: Получение информации о пользователе
+
     it('2. Успешное получение информации о пользователе', async () => {
         expect(token).toBeTruthy();
 
@@ -45,7 +38,7 @@ describe('Тестирование аккаунтов сервиса Bookstore',
         expect(infoResponse.data.username).toBe(testUser.userName);
     });
 
-    // ТЕСТ 3: Удаление пользователя
+
     it('3. Успешное удаление пользователя', async () => {
         expect(token).toBeTruthy();
 
@@ -55,5 +48,12 @@ describe('Тестирование аккаунтов сервиса Bookstore',
 
         const checkDeletedResponse = await AccountService.getUserInfo(userId, token);
         expect(checkDeletedResponse.status).toBe(401);
+    });
+
+    // Удаление пользователя когда все тесты прошли
+    afterAll(async () => {
+        if (userId && token) {
+            await AccountService.deleteUser(userId, token);
+        }
     });
 });
