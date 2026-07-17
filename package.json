@@ -1,0 +1,36 @@
+{
+  "name": "otus_course",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Создано в рамках курса OTUS JavaScript QA Enginee",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/asobanya/otus_course.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/asobanya/otus_course/issues"
+  },
+  "homepage": "https://github.com/asobanya/otus_course#readme",
+  "devDependencies": {
+    "@faker-js/faker": "^10.5.0",
+    "dotenv": "^17.4.2",
+    "jest": "^30.4.2",
+    "jest-html-reporters": "^3.1.7"
+  },
+  "dependencies": {
+    "axios": "^1.18.1"
+  },
+  "jest": {
+    "reporters": [
+      "default",
+      "jest-html-reporters"
+    ]
+  }
+}
