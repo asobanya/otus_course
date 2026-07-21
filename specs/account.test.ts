@@ -1,0 +1,56 @@
+import { AccountService } from '../framework/services/accountService.js';
+import { userFactory } from '../framework/fixtures/userFactory.js';
+
+describe('Тестирование аккаунтов сервиса Bookstore', () => {
+  let testUser: any;
+  let userId: string;
+  let token: string;
+
+  //Создание пользователя перед всеми тестами
+  beforeAll(async () => {
+    testUser = userFactory.generateUser();
+    const createResponse = await AccountService.createUser(testUser);
+
+    if (createResponse.status !== 201) {
+      throw new Error('Не удалось создать пользователя для тестов!');
+    }
+    userId = createResponse.data.userID;
+  });
+
+  it('1. Успешная авторизация', async () => {
+    const tokenResponse = await AccountService.generateToken(testUser);
+
+    expect(tokenResponse.status).toBe(200);
+    expect(tokenResponse.data.status).toBe('Success');
+
+    token = tokenResponse.data.token;
+    expect(token).toBeTruthy();
+  });
+
+  it('2. Успешное получение информации о пользователе', async () => {
+    expect(token).toBeTruthy();
+
+    const infoResponse = await AccountService.getUserInfo(userId, token);
+
+    expect(infoResponse.status).toBe(200);
+    expect(infoResponse.data.username).toBe(testUser.userName);
+  });
+
+  it('3. Успешное удаление пользователя', async () => {
+    expect(token).toBeTruthy();
+
+    const deleteResponse = await AccountService.deleteUser(userId, token);
+
+    expect(deleteResponse.status).toBe(204);
+
+    const checkDeletedResponse = await AccountService.getUserInfo(userId, token);
+    expect(checkDeletedResponse.status).toBe(401);
+  });
+
+  // Удаление пользователя когда все тесты прошли
+  afterAll(async () => {
+    if (userId && token) {
+      await AccountService.deleteUser(userId, token);
+    }
+  });
+});
