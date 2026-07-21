@@ -3,3 +3,7 @@ dist/
 package-lock.json
 html-report/
 reports/
+jest_html_reporters.html
+jest-html-reporters-attach
+reports
+coverage
