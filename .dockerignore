@@ -1,0 +1,11 @@
+node_modules
+.idea
+.vscode
+reports
+coverage
+dist
+.git
+.gitignore
+README.md
+jest_html_reporters.html
+jest-html-reporters-attach

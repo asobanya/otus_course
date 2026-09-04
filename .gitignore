@@ -1,1 +1,6 @@
 .DS_Store
+node_modules/
+.env
+jest-html-reporters-attach/
+jest_html_reporters.html
+html-report/
