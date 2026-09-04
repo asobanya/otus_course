@@ -1,0 +1,128 @@
+name: CI Tests
+
+on:
+  push:
+    branches:
+      - main
+      - hm-29june
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Run tests and publish report
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        id: tests
+        continue-on-error: true
+        env:
+          URL: ${{ secrets.URL }}
+          USER_PASSWORD: ${{ secrets.USER_PASSWORD }}
+        run: |
+          rm -rf html-report
+          npm test
+
+      - name: Check HTML report
+        id: report
+        if: always()
+        run: |
+          if [ -f html-report/index.html ]; then
+            echo "HTML report exists"
+          else
+            echo "HTML report was not created"
+            exit 1
+          fi
+
+      - name: Setup GitHub Pages
+        if: always() && steps.report.outcome == 'success'
+        uses: actions/configure-pages@v5
+
+      - name: Upload HTML report
+        if: always() && steps.report.outcome == 'success'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: ./html-report
+
+      - name: Deploy HTML report to GitHub Pages
+        id: deployment
+        if: always() && steps.report.outcome == 'success'
+        uses: actions/deploy-pages@v4
+
+      - name: Send Telegram notification
+        if: always()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TEST_OUTCOME: ${{ steps.tests.outcome }}
+          REPORT_URL: ${{ steps.deployment.outputs.page_url }}
+          REPOSITORY: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          if [ "$TEST_OUTCOME" = "success" ]; then
+            STATUS="✅ Tests passed"
+          else
+            STATUS="❌ Tests failed"
+          fi
+
+          if [ -n "$REPORT_URL" ]; then
+            REPORT="HTML report: $REPORT_URL"
+          else
+            REPORT="HTML report was not published"
+          fi
+
+          ACTIONS_URL="https://github.com/${REPOSITORY}/actions/runs/${RUN_ID}"
+
+          MESSAGE="${STATUS}
+
+          Repository: ${REPOSITORY}
+
+          ${REPORT}
+
+          GitHub Actions: ${ACTIONS_URL}"
+
+          curl --fail-with-body \
+            --silent \
+            --show-error \
+            --request POST \
+            "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+            --data-urlencode "text=${MESSAGE}"
+
+      - name: Fail workflow if tests failed
+        if: always() && steps.tests.outcome != 'success'
+        run: |
+          echo "Tests failed"
+          exit 1
+
+      - name: Fail workflow if report deployment failed
+        if: always() && steps.deployment.outcome != 'success'
+        run: |
+          echo "GitHub Pages deployment failed"
+          exit 1
