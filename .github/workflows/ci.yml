@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - hm-29june
 
   workflow_dispatch:
 
