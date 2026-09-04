@@ -63,7 +63,15 @@
     ],
     "reporters": [
       "default",
-      "jest-html-reporters"
+      [
+        "jest-html-reporters",
+        {
+          "publicPath": "./html-report",
+          "filename": "index.html",
+          "pageTitle": "OTUS API Tests Report",
+          "expand": true
+        }
+      ]
     ]
   }
 }
