@@ -45,7 +45,9 @@ jobs:
         env:
           URL: ${{ secrets.URL }}
           USER_PASSWORD: ${{ secrets.USER_PASSWORD }}
-        run: npm test
+        run: |
+          rm -rf html-report
+          npm test
 
       - name: Check HTML report
         id: report
@@ -124,4 +126,3 @@ jobs:
         run: |
           echo "GitHub Pages deployment failed"
           exit 1
-    
